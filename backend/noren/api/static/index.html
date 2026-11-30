@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NØREN STUDIO</title>
+<style>
+  :root{
+    --bg:#ece9f3; --card:#ffffff; --ink:#15161c; --muted:#8b90a0; --muted2:#aeb2bf;
+    --line:#edecf2; --line2:#e3e2ea; --accent:#6c5ce7; --accent-soft:#efecff;
+    --green:#16a34a; --green-soft:#e9f7ef; --red:#ef5a6f; --red-soft:#fdecef;
+    --amber:#f59e0b; --shadow:0 1px 2px rgba(20,22,40,.04), 0 10px 30px rgba(20,22,40,.06);
+    --shadow-sm:0 1px 2px rgba(20,22,40,.06);
+    --r:18px; --r-sm:12px;
+    --font:'Inter','Segoe UI',-apple-system,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);display:flex;overflow:hidden;-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea,select{font:inherit}
+  .muted{color:var(--muted)} .mini{font-size:12px}
+
+  /* sidebar */
+  .side{width:74px;background:var(--card);height:100vh;display:flex;flex-direction:column;align-items:center;
+        padding:18px 0;gap:6px;border-right:1px solid var(--line)}
+  .brand{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#1b1340,#6c5ce7);
+         display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+  .nav{display:flex;flex-direction:column;gap:4px;flex:1}
+  .nav a{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted2);transition:.15s}
+  .nav a:hover{background:var(--bg);color:var(--ink)}
+  .nav a.on{background:var(--accent-soft);color:var(--accent)}
+  .nav a svg{width:20px;height:20px}
+  .search svg,.pill svg,.btn svg,.tab svg,.iconbtn svg{width:16px;height:16px;flex:0 0 auto}
+  .play svg{width:15px;height:15px}
+  .dlrow a svg{width:13px;height:13px;vertical-align:-2px}
+  .lk{width:13px;height:13px;vertical-align:-2px;display:inline-block;color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;gap:7px;justify-content:center}
+  .pill{align-items:center}
+
+  /* main */
+  .main{flex:1;height:100vh;overflow:auto;padding:22px 30px 40px}
+  .top{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+  .top h1{font-size:22px;margin:0;letter-spacing:-.02em}
+  .top h1 b{color:var(--accent)}
+  .search{flex:1;max-width:360px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+          border-radius:12px;padding:9px 12px;color:var(--muted)}
+  .search input{border:none;outline:none;background:none;width:100%;color:var(--ink)}
+  .spacer{flex:1}
+  .iconbtn{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .iconbtn:hover{color:var(--ink)}
+  .pill{background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .pill:hover{opacity:.9}
+  .pill.accent{background:var(--accent)}
+  .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#b3a5ff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+
+  /* layout grid */
+  .grid{display:grid;grid-template-columns:1.35fr .95fr;gap:20px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+  .card h3{margin:0 0 2px;font-size:15px;letter-spacing:-.01em}
+  .card .sub{color:var(--muted);font-size:12px;margin-bottom:16px}
+  .fullrow{grid-column:1 / -1}
+
+  /* hero */
+  .hero{display:flex;align-items:center;gap:30px}
+  .hero .big{font-size:58px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .hero .lbl{color:var(--muted);font-size:13px;margin-top:4px}
+  .goal{flex:1}
+  .goal .gtxt{font-size:13px;margin-bottom:10px}
+  .goal .gtxt b{color:var(--green)}
+  .bar{height:30px;border-radius:999px;background:#f1f0f6;position:relative;overflow:hidden}
+  .bar>span{position:absolute;inset:0;width:var(--p,40%);border-radius:999px;
+            background:linear-gradient(90deg,#ff7a7a,#ffd166,#53d08a);display:flex;align-items:center;padding-left:14px;color:#3a2b2b;font-weight:600;font-size:12px}
+  .bar .cursor{position:absolute;top:-4px;bottom:-4px;left:var(--p,40%);width:3px;background:#15161c;border-radius:2px}
+
+  /* stat cards */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:20px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:var(--shadow-sm);padding:16px 18px}
+  .stat .k{color:var(--muted);font-size:12px;margin-bottom:8px}
+  .stat .v{font-size:26px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;border-radius:7px;padding:3px 7px}
+  .chip.up{color:var(--green);background:var(--green-soft)} .chip.down{color:var(--red);background:var(--red-soft)}
+  .chip.n{color:var(--accent);background:var(--accent-soft)}
+
+  /* project chips */
+  .projrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .tab{padding:7px 14px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);font-size:13px;background:var(--card)}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tab.add{border-style:dashed}
+
+  /* stepper */
+  .steps{display:flex;gap:8px;margin-bottom:18px}
+  .step{flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);color:var(--muted);font-size:12.5px;font-weight:600;background:#fbfbfe}
+  .step .n{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:11px}
+  .step.active{border-color:var(--accent);color:var(--ink);background:#fff}
+  .step.active .n{background:var(--accent);border-color:var(--accent);color:#fff}
+  .step.done{color:var(--green)} .step.done .n{border-color:var(--green);color:var(--green)}
+  .pane{display:none} .pane.active{display:block}
+
+  label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;font-weight:500}
+  label:first-child{margin-top:0}
+  input[type=text],input[type=number],textarea,select,.inp{
+    width:100%;background:#fbfbfe;border:1px solid var(--line2);border-radius:11px;padding:11px 12px;color:var(--ink);outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);background:#fff}
+  textarea{resize:vertical;line-height:1.6}
+  .hint{font-size:11.5px;color:var(--muted2);margin-top:6px}
+  .row{display:flex;gap:12px}.row>div{flex:1}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .rv{float:right;color:var(--accent);font-weight:700;font-size:12px}
+  .toggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;cursor:pointer}.toggle input{accent-color:var(--accent)}
+  .btn{background:var(--accent);color:#fff;border-radius:11px;padding:11px 18px;font-weight:600}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line2)}
+  .btn.dark{background:var(--ink);color:#fff}
+  .nav2{display:flex;gap:10px;align-items:center;margin-top:18px}
+  .progress{height:8px;background:#f1f0f6;border-radius:999px;overflow:hidden}
+  .progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#b3a5ff);transition:.4s;border-radius:999px}
+  /* live job telemetry (VRAM + ETA) */
+  .jobmeta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .chip2{display:flex;align-items:center;gap:8px;background:#faf9ff;border:1px solid var(--line2);border-radius:11px;padding:7px 11px;font-size:12px;color:var(--ink)}
+  .chip2 svg{width:14px;height:14px;opacity:.7;flex:none}
+  .chip2 b{font-weight:700}
+  .chip2 .gb{color:var(--muted2);font-weight:500}
+  .vbar{width:88px;height:7px;border-radius:999px;background:#eceaf6;overflow:hidden;flex:none}
+  .vbar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3ddc84,#f5c242);transition:.5s}
+  .vbar.hot>i{background:linear-gradient(90deg,#f5a623,#ff5a5a)}
+  .eta b{font-variant-numeric:tabular-nums}
+  .locked{display:flex;align-items:center;gap:10px;background:#faf9ff;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:13px}
+  .locked .dot{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#1b1340,#6c5ce7)}
+
+  /* tracks */
+  .trk{display:flex;align-items:center;gap:12px;padding:11px;border-radius:13px;transition:.12s}
+  .trk:hover{background:#faf9ff}
+  .play{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .play:hover{background:var(--accent);color:#fff}
+  .trk .meta{flex:1;min-width:0}
+  .trk .tt{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trk .ms{font-size:11.5px;color:var(--muted2)}
+  .badge{font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 6px}
+  .ring{width:38px;height:38px;flex:0 0 auto}
+  .dlrow a{color:var(--muted);font-size:11px;text-decoration:none;border:1px solid var(--line2);border-radius:6px;padding:2px 6px;margin-left:4px}
+  .dlrow a:hover{color:var(--accent);border-color:var(--accent)}
+  .empty{color:var(--muted2);text-align:center;padding:30px 0;font-size:13px}
+  .covbtn{width:42px;height:42px;border-radius:10px;border:1px dashed var(--line2);color:var(--muted2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .covbtn:hover{border-color:var(--accent);color:var(--accent)} .covbtn svg{width:17px;height:17px}
+  .cover-thumb{width:42px;height:42px;border-radius:10px;object-fit:cover;cursor:pointer;flex:0 0 auto;box-shadow:var(--shadow-sm)}
+  .lb{position:fixed;inset:0;background:rgba(12,12,22,.82);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;backdrop-filter:blur(3px)}
+  .lb img{max-width:82vw;max-height:84vh;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+
+  .statusbar{position:fixed;bottom:0;left:74px;right:0;height:0;overflow:hidden}
+  ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#dcdbe6;border-radius:6px}
+</style>
+</head>
+<body>
+  <aside class="side">
+    <div class="brand">N</div>
+    <nav class="nav">
+      <a class="on" title="Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a>
+      <a title="Projets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h3.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a>
+      <a title="Morceaux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></a>
+      <a title="Persona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></a>
+      <a title="Visuels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 15-5-5L5 21"/></svg></a>
+      <a style="margin-top:auto" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a1.6 1.6 0 0 0 .3 1.8 2 2 0 1 1-2.8 2.8 1.6 1.6 0 0 0-2.8 1.1 2 2 0 1 1-4 0 1.6 1.6 0 0 0-2.8-1.1 2 2 0 1 1-2.8-2.8 1.6 1.6 0 0 0-1.1-2.8 2 2 0 1 1 0-4 1.6 1.6 0 0 0 1.1-2.8 2 2 0 1 1 2.8-2.8 1.6 1.6 0 0 0 2.8-1.1 2 2 0 1 1 4 0 1.6 1.6 0 0 0 2.8 1.1 2 2 0 1 1 2.8 2.8 1.6 1.6 0 0 0 1.1 2.8 2 2 0 1 1 0 4 1.6 1.6 0 0 0-1.4 1z"/></svg></a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <h1>N<b>Ø</b>REN Studio</h1>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Rechercher un morceau, un projet…" /></div>
+      <div class="spacer"></div>
+      <button class="iconbtn" id="stModel" title="modèles" style="font-size:11px;width:auto;padding:0 10px;font-family:monospace">…</button>
+      <button class="pill accent" onclick="goStep(0);document.querySelector('.main').scrollTo({top:document.getElementById('createCard').offsetTop-20,behavior:'smooth'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nouveau morceau</button>
+      <div class="avatar">N</div>
+    </div>
+
+    <!-- HERO -->
+    <section class="card hero" style="margin-bottom:16px">
+      <div>
+        <div class="big" id="heroCount">0</div>
+        <div class="lbl">morceaux dans ton catalogue NØREN</div>
+      </div>
+      <div class="goal">
+        <div class="gtxt"><b id="goalPct">0%</b> <span class="muted">vers ton premier album (10 titres)</span></div>
+        <div class="bar"><span id="goalBar" style="--p:0%">0 / 10</span><div class="cursor" id="goalCur" style="--p:0%"></div></div>
+      </div>
+    </section>
+
+    <!-- STAT CARDS -->
+    <section class="stats">
+      <div class="stat"><div class="k">Morceaux générés</div><div class="v"><span id="stTracks">0</span><span class="chip n" id="stModelChip">—</span></div></div>
+      <div class="stat"><div class="k">Durée totale</div><div class="v" id="stDur">0:00</div></div>
+      <div class="stat"><div class="k">Voix verrouillée</div><div class="v" style="font-size:18px" id="stVoice">NØREN <svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div></div>
+      <div class="stat"><div class="k">Loudness moyen</div><div class="v" id="stLufs">—</div></div>
+    </section>
+
+    <div class="grid">
+      <!-- CREATE -->
+      <section class="card" id="createCard">
+        <h3>Créer un morceau</h3>
+        <div class="sub">Voix NØREN verrouillée · tu pilotes le style, les paroles et le rendu.</div>
+
+        <div class="projrow" id="projects"></div>
+
+        <div class="steps">
+          <div class="step active" data-s="0" onclick="goStep(0)"><span class="n">1</span>Style</div>
+          <div class="step" data-s="1" onclick="goStep(1)"><span class="n">2</span>Paroles</div>
+          <div class="step" data-s="2" onclick="goStep(2)"><span class="n">3</span>Voix</div>
+          <div class="step" data-s="3" onclick="goStep(3)"><span class="n">4</span>Générer</div>
+        </div>
+
+        <!-- step 1 -->
+        <div class="pane active" data-p="0">
+          <label>Titre</label><input type="text" id="title" placeholder="Même la nuit" />
+          <label>Style · rythme · instrumentation <span class="muted">(toi qui pilotes la prod)</span></label>
+          <textarea id="style" rows="3" placeholder="piano sombre, guitare atmosphérique, sub-bass, drums hip-hop lents, reverb, ambiance pluie nocturne"></textarea>
+          <div class="row"><div><label>Ambiance / émotion</label><input type="text" id="emotion" placeholder="mélancolie, nostalgie"/></div>
+            <div><label>BPM</label><input type="number" id="bpm" value="76"/></div></div>
+          <div class="nav2"><div class="spacer"></div><button class="btn" onclick="goStep(1)">Suivant</button></div>
+        </div>
+
+        <!-- step 2 -->
+        <div class="pane" data-p="1">
+          <label>Thème des paroles</label>
+          <div class="row"><div><input type="text" id="theme" placeholder="amour perdu, nuit parisienne"/></div>
+            <div style="flex:0 0 auto"><button class="btn ghost" id="lyBtn" onclick="streamLyrics()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2 2M15.7 15.7l2 2M17.7 6.3l-2 2M8.3 15.7l-2 2"/></svg> Paroles IA</button></div></div>
+          <label>Paroles (fr) <span class="muted">— s'affichent au fur et à mesure</span></label>
+          <textarea id="lyrics" rows="10" placeholder="[Verse]&#10;Il est trois heures…"></textarea>
+          <div class="nav2"><button class="btn ghost" onclick="goStep(0)">Retour</button><div class="spacer"></div><button class="btn" onclick="goStep(2)">Suivant</button></div>
+        </div>
+
+        <!-- step 3 -->
+        <div class="pane" data-p="2">
+          <label>Modèle de voix</label>
+          <select id="model" onchange="onModelChange()">
+            <option value="acestep-v15-xl-sft" selected>XL-SFT 4B — NØREN (recommandé, voix + nette)</option>
+            <option value="acestep-v15-sft">SFT 2B — NØREN (rapide)</option>
+          </select>
+          <div class="hint" id="modelHint"></div>
+          <label>Netteté voix — pas de diffusion <span class="rv" id="stepsVal">60</span></label>
+          <input type="range" id="steps" min="32" max="100" step="2" value="60" oninput="stepsVal.textContent=this.value"/>
+          <div id="loraBox">
+            <label>Verrou identité NØREN — LoRA <span class="rv" id="loraVal">0.65</span></label>
+            <input type="range" id="lora" min="0" max="1" step="0.05" value="0.65" oninput="loraVal.textContent=(+this.value).toFixed(2)"/>
+            <div class="hint">Baisse-le si la voix sonne robotique/synthétique.</div>
+          </div>
+          <div class="row"><div><label>Durée (s) <span class="muted">— vise 120–150s pour une prod propre</span></label><input type="number" id="dur" value="130"/></div>
+            <div><label>Variantes</label><input type="number" id="nvar" value="1" min="1" max="4"/></div></div>
+          <div class="hint">⚠️ Au‑delà de ~2:30, le modèle dégrade la fin (grésillement). Garde tes morceaux courts pour un rendu net.</div>
+          <div class="row" style="margin-top:14px">
+            <label class="toggle"><input type="checkbox" id="natural" checked/> Voix naturelle (anti-robot)</label>
+            <label class="toggle"><input type="checkbox" id="master" checked/> Mastering + export</label>
+            <label class="toggle"><input type="checkbox" id="instr"/> Instrumental</label>
+          </div>
+          <div class="hint" id="naturalHint">ODE (déterministe) + relâche du guidage en fin de mots → voix naturelle ET prod propre (le SDE créait un drone/grésillement).</div>
+          <label style="margin-top:12px">Style de master</label>
+          <select id="masterStyle">
+            <option value="naturel">Naturel — transparent (voix intacte, pas d'autotune)</option>
+            <option value="vocal">Vocal — Demucs + chaleur (plus produit)</option>
+          </select>
+          <div class="hint">« Naturel » ne touche pas la voix (pas de séparation Demucs ni saturation) → évite le warble type autotune.</div>
+          <label class="toggle" style="margin-top:14px"><input type="checkbox" id="consistent" checked onchange="document.getElementById('consistRow').style.display=this.checked?'flex':'none'"/> <b>Voix constante</b> — garde la prise la plus proche de NØREN</label>
+          <div class="row" id="consistRow" style="margin-top:8px">
+            <div><label>Nombre de prises</label><input type="number" id="consistN" value="4" min="2" max="6"/></div>
+            <div></div>
+          </div>
+          <div class="hint">Génère N prises (seeds différents) et sélectionne <b>automatiquement</b> la voix la plus proche de la voix canonique (seed 5/5), via la similarité vocale. Plus de prises = voix plus fidèle, mais plus long.</div>
+          <div class="nav2"><button class="btn ghost" onclick="goStep(1)">Retour</button><div class="spacer"></div><button class="btn" onclick="goStep(3)">Suivant</button></div>
+        </div>
+
+        <!-- step 4 -->
+        <div class="pane" data-p="3">
+          <div id="recap" class="mini muted" style="line-height:2"></div>
+          <div class="nav2">
+            <button class="btn ghost" onclick="goStep(2)">Retour</button>
+            <button class="btn" id="genBtn" onclick="generate()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Générer le morceau</button>
+            <button class="btn ghost" id="cancelBtn" onclick="cancelJob()" style="display:none">Annuler</button>
+          </div>
+          <div class="progress" style="margin-top:16px"><div id="prog"></div></div>
+          <div class="mini muted" id="stage" style="margin-top:8px">prêt</div>
+          <div class="jobmeta" id="jobmeta" style="display:none"></div>
+          <div id="joblogs" style="margin-top:6px"></div>
+        </div>
+      </section>
+
+      <!-- TRACKS -->
+      <section class="card">
+        <h3>Top morceaux <span class="muted mini" id="trkCount"></span></h3>
+        <div class="sub">écoute, compare, exporte</div>
+        <div id="tracks"><div class="empty">— aucun morceau —</div></div>
+        <div class="locked" style="margin-top:14px">
+          <div class="dot"></div>
+          <div><b id="personaName">NØREN</b> <span class="muted mini" id="personaSub">— voix verrouillée</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <audio id="player" style="display:none"></audio>
+
+<script>
+const PERSONA="noren";
+const IC={
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2 2M15.7 15.7l2 2M17.7 6.3l-2 2M8.3 15.7l-2 2"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  lock:'<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 15-5-5L5 21"/></svg>',
+};
+function lightbox(src){const o=el("div","lb"); const im=el("img"); im.src=src; o.appendChild(im); o.onclick=()=>o.remove(); document.body.appendChild(o);}
+async function genCover(id,btn){btn.innerHTML="…";btn.disabled=true;
+  try{await fetch(`/api/tracks/${id}/cover?seed=-1&with_face=true`,{method:"POST"}).then(r=>{if(!r.ok)throw new Error(r.status);}); refreshTracks();}
+  catch(e){alert("Pochette: "+e.message);btn.innerHTML=IC.image;btn.disabled=false;}}
+let state={project:null, step:0, job:null, poll:null, tracks:[]};
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;};
+async function api(p,o){const r=await fetch(p,o); if(!r.ok) throw new Error((await r.json().catch(()=>({}))).detail||r.status); return r.json();}
+function post(p,b){return api(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});}
+function fmtDur(s){s=Math.round(s||0);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+
+function goStep(n){state.step=n;
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("active",+p.dataset.p===n));
+  document.querySelectorAll(".step").forEach(s=>{const i=+s.dataset.s;s.classList.toggle("active",i===n);s.classList.toggle("done",i<n);});
+  if(n===3) buildRecap();
+}
+function onModelChange(){const xl=$("#model").value.includes("xl");
+  $("#modelHint").textContent=xl?"XL-SFT 4B : voix + nette, mais lourde — offload CPU auto pour tenir un morceau long sur 16 Go (nettement plus lent). SFT conseillé pour les sons longs.":"SFT 2B : voix NØREN via LoRA, rapide, tient les morceaux longs.";}
+function buildRecap(){const xl=$("#model").value.includes("xl");
+  $("#recap").innerHTML=[["Titre",$("#title").value||"(sans titre)"],
+    ["Voix",`NØREN ${IC.lock} · LoRA ${(+$("#lora").value).toFixed(2)} · ${xl?"XL 4B":"SFT 2B"}`],
+    ["Style",($("#style").value||"(identité persona)").slice(0,70)],
+    ["Paroles",$("#lyrics").value.trim()?($("#lyrics").value.trim().split(/\n/).length+" lignes"):"(auto/instrumental)"],
+    ["Durée · BPM · pas",`${$("#dur").value}s · ${$("#bpm").value} · ${$("#steps").value}`]]
+    .map(([k,v])=>`<div><span style="color:var(--muted2)">${k}</span> &nbsp; <b>${v}</b></div>`).join("");}
+
+async function boot(){
+  try{ await api("/api/health");
+    const m=await api("/api/models"); $("#stModel").textContent=m.dit_models.length+" modèles";
+    $("#stModelChip").textContent=m.default.includes("xl")?"XL":"SFT";
+    try{const p=await api("/api/personas/noren");$("#personaSub").textContent="· "+(p.vocal_range||"baryton")+" · verrouillée";}catch(e){}
+    onModelChange(); await refreshProjects();
+  }catch(e){ $("#stage").textContent="API indisponible: "+e.message; }
+}
+async function refreshProjects(){
+  const projs=await api("/api/projects"); const c=$("#projects"); c.innerHTML="";
+  projs.forEach(p=>{const t=el("button","tab"+(state.project===p.id?" on":""),p.name); t.onclick=()=>selectProject(p.id); c.appendChild(t);});
+  const add=el("button","tab add"); add.innerHTML=IC.plus+" Projet"; add.onclick=async()=>{const n=prompt("Nom du projet ?")||("Projet "+new Date().toLocaleDateString()); const pr=await post("/api/projects",{name:n}); state.project=pr.id; await refreshProjects(); refreshTracks();}; c.appendChild(add);
+  if(!state.project && projs.length) selectProject(projs[0].id);
+  else refreshTracks();
+}
+async function selectProject(id){state.project=id; await refreshProjects();}
+
+async function streamLyrics(){
+  $("#lyBtn").disabled=true; $("#lyBtn").textContent="…"; const ta=$("#lyrics"); ta.value="";
+  try{const r=await fetch("/api/lyrics/stream",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({persona_id:PERSONA,title:$("#title").value,brief:{theme:$("#theme").value||"amour perdu, nuit parisienne",emotion:$("#emotion").value||"mélancolie"}})});
+    const rd=r.body.getReader(),dec=new TextDecoder();
+    while(true){const {done,value}=await rd.read(); if(done)break; ta.value+=dec.decode(value,{stream:true}); ta.scrollTop=ta.scrollHeight;}
+  }catch(e){alert("Paroles indisponibles: "+e.message);}
+  $("#lyBtn").disabled=false; $("#lyBtn").innerHTML=IC.spark+" Paroles IA";
+}
+async function generate(){
+  if(!state.project){alert("Crée/choisis un projet");return;}
+  const xl=$("#model").value.includes("xl"), ls=parseFloat($("#lora").value);
+  const body={project_id:state.project,persona_id:PERSONA,title:$("#title").value,style:$("#style").value||null,
+    lyrics:$("#lyrics").value||null,duration_s:parseFloat($("#dur").value),bpm:parseInt($("#bpm").value)||null,
+    emotion:$("#emotion").value||null,num_variants:parseInt($("#nvar").value)||1,instrumental:$("#instr").checked,
+    master:$("#master").checked,inference_steps:parseInt($("#steps").value)||60,sampler:"heun",
+    dit_model:$("#model").value,use_lora:ls>0,lora_scale:ls};
+  if($("#natural").checked){            // anti-robot + CLEAN prod: ODE (deterministic) + relaxed
+    body.cfg_interval=[0.0,0.75]; body.guidance_scale=6.5;   // word-tail CFG relaxed; NO SDE (SDE = drone/fizz)
+  }
+  body.master_style=$("#masterStyle").value;   // naturel (transparent) | vocal
+  if($("#consistent").checked){ body.consistency_n=parseInt($("#consistN").value)||4; }  // auto-select closest voice
+  if(!body.emotion)delete body.emotion;
+  $("#genBtn").disabled=true; $("#cancelBtn").style.display="inline-block";
+  try{const job=await post("/api/music/generate",body); state.job=job.id; pollJob();}
+  catch(e){alert("Erreur: "+e.message); $("#genBtn").disabled=false;}
+}
+const CLK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const CHIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>';
+const JOB_ACTIVE=["PENDING","PREPARING","LOADING_MODEL","GENERATING","POST_PROCESSING","ANALYZING","MASTERING"];
+function fmtT(s){s=Math.max(0,Math.round(s||0)); return s>=60?(Math.floor(s/60)+"m"+String(s%60).padStart(2,"0")):(s+"s");}
+function renderJobMeta(j){
+  const m=$("#jobmeta");
+  if(!JOB_ACTIVE.includes(j.status)){m.style.display="none"; return;}
+  const pct=Math.round(j.vram_pct||0), used=(j.vram_used_gb||0).toFixed(1), tot=(j.vram_total_gb||0).toFixed(0);
+  const vram = (j.vram_total_gb>0)
+    ? `<div class="chip2">${CHIP}<span>VRAM</span><div class="vbar${pct>=85?" hot":""}"><i style="width:${pct}%"></i></div><b>${pct}%</b><span class="gb">${used}/${tot} Go</span></div>` : "";
+  const etaTxt = (j.eta_s>1) ? `~${fmtT(j.eta_s)} restant` : "finalisation…";
+  const eta = `<div class="chip2 eta">${CLK}<b>${etaTxt}</b><span class="gb">· ${fmtT(j.elapsed_s)} écoulé</span></div>`;
+  m.innerHTML=vram+eta; m.style.display="flex";
+}
+function pollJob(){clearInterval(state.poll);
+  state.poll=setInterval(async()=>{try{const j=await api("/api/jobs/"+state.job);
+    $("#prog").style.width=Math.round((j.progress||0)*100)+"%";
+    $("#stage").textContent=j.status+" · "+(j.stage||"");
+    renderJobMeta(j);
+    $("#joblogs").innerHTML=(j.logs||[]).slice(-4).map(l=>`<div class="mini" style="color:var(--muted2)">› ${l}</div>`).join("");
+    if(["COMPLETED","FAILED","CANCELLED"].includes(j.status)){clearInterval(state.poll);$("#genBtn").disabled=false;$("#cancelBtn").style.display="none";$("#jobmeta").style.display="none";
+      if(j.status==="FAILED")$("#stage").innerHTML='<span style="color:var(--red)">ÉCHEC: '+(j.error||"").slice(-140)+'</span>'; refreshTracks();}
+  }catch(e){}},1000);
+}
+async function cancelJob(){if(state.job)await post("/api/jobs/"+state.job+"/cancel",{});}
+
+async function refreshTracks(){
+  if(!state.project){return;}
+  state.tracks=await api("/api/tracks?project_id="+state.project);
+  const c=$("#tracks"); c.innerHTML="";
+  // stats
+  const n=state.tracks.length, tot=state.tracks.reduce((a,t)=>a+(t.duration_s||0),0);
+  const lufs=state.tracks.map(t=>t.analysis&&t.analysis.lufs_integrated).filter(x=>x!=null);
+  $("#heroCount").textContent=n; $("#stTracks").textContent=n; $("#trkCount").textContent=n?("· "+n):"";
+  $("#stDur").textContent=fmtDur(tot);
+  $("#stLufs").textContent=lufs.length?(lufs.reduce((a,b)=>a+b,0)/lufs.length).toFixed(1)+" LUFS":"—";
+  const last=state.tracks[0]; $("#stVoice").innerHTML=(last&&last.model_version?("NØREN · "+last.model_version.replace("1.5-","")):("NØREN "+IC.lock));
+  const pct=Math.min(100,Math.round(n/10*100)); $("#goalPct").textContent=pct+"%";
+  $("#goalBar").style.setProperty("--p",pct+"%"); $("#goalBar").textContent=n+" / 10"; $("#goalCur").style.setProperty("--p",pct+"%");
+  if(!n){c.innerHTML='<div class="empty">— aucun morceau, lance ta première création —</div>'; return;}
+  state.tracks.forEach(t=>{
+    const row=el("div","trk"); row.id="trk"+t.id;
+    const play=el("button","play"); play.innerHTML=IC.play; play.onclick=()=>playTrack(t); row.appendChild(play);
+    const meta=el("div","meta"); meta.appendChild(el("div","tt",t.title||"NØREN"));
+    const ms=el("div","ms"); ms.innerHTML=`<span class="badge">${(t.model_version||"").replace("1.5-","")||"?"}</span> ${t.keyscale||""} · ${t.bpm||"?"}bpm · ${fmtDur(t.duration_s)}${t.lora?' · LoRA':''}`;
+    meta.appendChild(ms); row.appendChild(meta);
+    const a=t.analysis||{}; row.appendChild(ringEl(a));
+    if(t.exports&&t.exports.cover){const img=el("img","cover-thumb");img.src="/api/visual/image?path="+encodeURIComponent(t.exports.cover);img.title="pochette — cliquer pour agrandir";img.onclick=()=>lightbox(img.src);row.appendChild(img);}
+    else{const cb=el("button","covbtn");cb.innerHTML=IC.image;cb.title="Générer la pochette";cb.onclick=()=>genCover(t.id,cb);row.appendChild(cb);}
+    const dl=el("div","dlrow"); ["wav","flac","mp3"].forEach(f=>{const x=el("a",null,f.toUpperCase());x.href=`/api/tracks/${t.id}/audio?fmt=${f}`;dl.appendChild(x);}); row.appendChild(dl);
+    c.appendChild(row);
+  });
+}
+function ringEl(a){
+  const clip=a.is_clipping, lufs=a.lufs_integrated;
+  const wrap=el("div","ring"); const col=clip?"var(--red)":"var(--green)";
+  const pct= lufs!=null ? Math.max(0,Math.min(100,Math.round((lufs+30)/30*100))) : 60;
+  wrap.innerHTML=`<svg viewBox="0 0 36 36" width="38" height="38"><circle cx="18" cy="18" r="15" fill="none" stroke="#eee" stroke-width="3"/>
+    <circle cx="18" cy="18" r="15" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${pct*0.94} 100" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+    <text x="18" y="21" text-anchor="middle" font-size="9" fill="#555" font-family="monospace">${clip?'!':'ok'}</text></svg>`;
+  wrap.title = (lufs!=null?("LUFS "+lufs.toFixed(1)):"")+(clip?" · clipping":" · no clip");
+  return wrap;
+}
+let actx; const AC=window.AudioContext||window.webkitAudioContext;
+function playTrack(t){const p=$("#player"); p.src=`/api/tracks/${t.id}/audio?fmt=wav`; p.play();
+  document.querySelectorAll(".trk").forEach(x=>x.style.background=""); const r=$("#trk"+t.id); if(r)r.style.background="#f3f0ff";}
+boot();
+</script>
+</body>
+</html>

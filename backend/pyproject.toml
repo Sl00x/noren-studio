@@ -1,0 +1,31 @@
+[project]
+name = "noren"
+version = "0.1.0"
+description = "NØREN STUDIO backend — local AI music generation around ACE-Step 1.5"
+requires-python = ">=3.11,<3.13"
+# Heavy ML deps (torch, acestep, soundfile, fastapi, uvicorn...) are provided by
+# the shared ACE-Step uv environment this package is installed into. Only
+# NØREN-specific extras are declared here.
+dependencies = [
+    "sqlalchemy[asyncio]>=2.0",
+    "greenlet>=3.0",
+    "aiosqlite>=0.20",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "pywebview>=5.0",
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    # audio analysis & mastering (spec §7)
+    "librosa>=0.10",
+    "pyloudnorm>=0.1.1",
+    "pedalboard>=0.9",
+    # source separation for voice-identity consistency (spec §3, §5)
+    "demucs>=4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["noren"]
